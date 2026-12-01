@@ -9,8 +9,34 @@ single-precision will give significant performance improvements on a number of
 targets at the cost of accuracy. For more details, see
 ([#213](https://github.com/vancluever/z2d/pull/213)).
 
+PITCHED SURFACES
+
+Standard surfaces (versus bit-packed surfaces where the underlying pixel type
+is less than 1 byte in size) now have a pitch associated with them, aligned at
+the 4-byte boundary. Various functions have been added to allow the estimation
+of pitch size for a particular buffer type, and also to get the pitch of a
+buffer after creation.
+
+Pitch may also known as *stride* in other graphics programming libraries and
+refers to the width, in bytes (instead of pixels), of a line in a graphics
+buffer. In z2d, since stride actually refers to a slice of pixels provided by
+`getStride` in a surface and other related functions, we have used *pitch* for
+the time being. This language will be reviewed at a later date to minimize
+confusion when integrating z2d.
+
+Note that pitch only affects the 24-bit, 16-bit, and 8-bit types for the time
+being, since 32-bit types will be naturally aligned at 4 bytes, regardless of a
+surface's pixel width.
+
+For more details on the change, see
+[#218](https://github.com/vancluever/z2d/pull/218).
+
 ADDITIONAL ENHANCEMENTS:
 
+* As part of the pitched surface work, all stride functions are now limited to
+  a single row; this additionally adds the benefit of them being safe against
+  UB if they somehow went beyond the buffer of a surface.
+  ([#218](https://github.com/vancluever/z2d/pull/218)).
 * New supported pixel types: 24-bit array-based RGB24 and BGR24 (guaranteed
   memory order regardless of endianness). Note that these differ from the
   existing 32-bit surfaces where the alpha bit is just padded out.
